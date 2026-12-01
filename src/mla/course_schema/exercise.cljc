@@ -125,14 +125,34 @@
 (def WordPlacementSentenceSpec
   [:map
    [:segments [:vector {:min 1} PlacementSegmentSpec]]
-   [:words    [:vector {:min 1} h/TextOrRubyHiccup]]])
+   [:words    {:optional true} [:vector {:min 1} h/TextOrRubyHiccup]]])
 
-(def WordPlacementExerciseSpec
-  [:and
-   ExerciseCommonSpec
-   [:map
-    [:type        [:= :word-placement]]
-    [:sentences   [:vector {:min 1} WordPlacementSentenceSpec]]]])
+(defn- word-bank-placement-valid?
+  "One exercise-level bank, or a bank on every sentence, never both."
+  [{:keys [words sentences]}]
+  (if words
+    (not-any? :words sentences)
+    (every? :words sentences)))
+
+(defn- gap-indices-valid?
+  "Every `:answer-index` points into the bank its sentence uses."
+  [{:keys [words sentences]}]
+  (every? (fn [{:keys [segments] :as s}]
+            (let [n (count (or (:words s) words))]
+              (every? #(<= 1 % n) (keep :answer-index segments))))
+          sentences))
+
+ (def WordPlacementExerciseSpec
+   [:and
+    ExerciseCommonSpec
+    [:map
+     [:type        [:= :word-placement]]
+    [:words       {:optional true} [:vector {:min 1} h/TextOrRubyHiccup]]
+    [:sentences   [:vector {:min 1} WordPlacementSentenceSpec]]]
+   [:fn {:error/message "give one exercise-level :words bank, or a :words bank on every sentence"}
+    word-bank-placement-valid?]
+   [:fn {:error/message "a gap's answer-index is outside its word bank"}
+    gap-indices-valid?]])
 
 (def WordReorderSegmentSpec
   [:multi {:dispatch :kind}
