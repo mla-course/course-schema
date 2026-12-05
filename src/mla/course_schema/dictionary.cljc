@@ -41,12 +41,15 @@
   [:map
    [:title   {:optional true} p/NonBlankStr]
    [:key     {:optional true} :keyword]
-   [:content :any]])
+   [:content :any]]) ; :any -> hiccup vector
 
 (def SenseSpec
   [:map
+   ;; TODO remove :parts-of-speech in favour of :part-of-speech
+   ;; sense can be one pos at the time
    [:parts-of-speech {:optional true}
     [:vector {:min 1} PartOfSpeechAssignmentSpec]]
+   [:part-of-speech {:optional true} PartOfSpeechAssignmentSpec]
    [:definition p/NonBlankStr]
    [:children {:optional true} [:vector SenseChildSpec]]])
 
