@@ -73,6 +73,52 @@
                    :sentences [{:words ["I"]
                                 :answers [[]]}]}))))
 
+(deftest single-choice-schema-test
+  (testing "a minimal, valid exercise"
+    (is (m/validate sut/SingleChoiceExerciseSpec
+                    {:type :single-choice :id (id)
+                     :options [(option (text "Casa") true)
+                               (option (text "Perro") false)]})))
+
+  (testing "a rich exercise with mixed option content"
+    (is (m/validate sut/SingleChoiceExerciseSpec
+                    {:type :single-choice :id (id)
+                     :instruction ["Which one is a " [:strong "cat"] "?"]
+                     :hint ["It says meow."]
+                     :options [(option (image "cat.jpg" "A cat") true)
+                               (option (ruby-text "狗" "gǒu") false)
+                               (option (text "Casa") false)]})))
+
+  (testing "invalid: not exactly one correct option"
+    (is (invalid? sut/SingleChoiceExerciseSpec
+                  {:type :single-choice :id (id)
+                   :options [(option (text "Casa") false)
+                             (option (text "Perro") false)]})
+        "no correct option")
+    (is (invalid? sut/SingleChoiceExerciseSpec
+                  {:type :single-choice :id (id)
+                   :options [(option (text "Casa") true)
+                             (option (text "Hogar") true)
+                             (option (text "Perro") false)]})
+        "two correct options"))
+
+  (testing "invalid option counts"
+    (is (invalid? sut/SingleChoiceExerciseSpec
+                  {:type :single-choice :id (id)
+                   :options [(option (text "Casa") true)]}))
+    (is (invalid? sut/SingleChoiceExerciseSpec
+                  {:type :single-choice :id (id)
+                   :options (into [(option (text "y") true)]
+                                  (repeat 16 (option (text "x") false)))})))
+
+  (testing "the error message names the rule"
+    (is (= {:options ["exactly one option must be correct"]}
+           (me/humanize
+            (m/explain sut/SingleChoiceExerciseSpec
+                       {:type :single-choice :id (id)
+                        :options [(option (text "a") true)
+                                  (option (text "b") true)]}))))))
+
 (deftest multiple-choice-schema-test
   (testing "a minimal, valid exercise"
     (is (m/validate sut/MultipleChoiceExerciseSpec
@@ -88,7 +134,20 @@
                                (option (ruby-text "狗" "gǒu") false)
                                (option (text "Casa") false)]})))
 
+  (testing "several correct options are allowed"
+    (is (m/validate sut/MultipleChoiceExerciseSpec
+                    {:type :multiple-choice :id (id)
+                     :scoring :all-or-nothing
+                     :options [(option (text "Casa") true)
+                               (option (text "Hogar") true)
+                               (option (text "Perro") false)]})))
+
   (testing "invalid option counts or types"
+    (is (invalid? sut/MultipleChoiceExerciseSpec
+                  {:type :multiple-choice :id (id)
+                   :options [(option (text "Casa") false)
+                             (option (text "Perro") false)]})
+        "at least one option must be correct")
     (is (invalid? sut/MultipleChoiceExerciseSpec
                   {:type :multiple-choice :id (id)
                    :options [(option (text "Casa") true)]}))
@@ -172,6 +231,9 @@
   {:sentence-builder  {:type :sentence-builder :id (id)
                        :sentences [{:words ["I" "like" "cats"]
                                     :answers [["I" "like" "cats"]]}]}
+   :single-choice     {:type :single-choice :id (id)
+                       :options [(option (text "Casa") true)
+                                 (option (text "Perro") false)]}
    :multiple-choice   {:type :multiple-choice :id (id)
                        :options [(option (text "Casa") true)
                                  (option (text "Perro") false)]}
@@ -204,4 +266,10 @@
       (testing ex-type
         (is (m/validate sut/ExerciseSpec fixture)))))
   (testing "invalid: unrecognized :type"
-    (is (invalid? sut/ExerciseSpec {:type :flashcard :id (id)}))))
+    (is (invalid? sut/ExerciseSpec {:type :flashcard :id (id)})))
+  (testing ":single-choice is a dispatch branch and enforces one correct option"
+    (is (contains? sut/exercise-types :single-choice))
+    (is (invalid? sut/ExerciseSpec
+                  {:type :single-choice :id (id)
+                   :options [(option (text "a") true)
+                             (option (text "b") true)]}))))

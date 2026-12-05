@@ -41,6 +41,23 @@
 (def ^:private at-least-one-correct
   [:fn {:error/message "at least one option must be correct"} some-correct?])
 
+(defn- one-correct? [options] (= 1 (count (filter :correct options))))
+
+(def ^:private exactly-one-correct
+  [:fn {:error/message "exactly one option must be correct"} one-correct?])
+
+(def QuizOptionsSpec
+  "2–16 options; each exercise type adds its own correct-count rule."
+  [:vector {:min 2 :max 16} QuizOptionSpec])
+
+(def SingleChoiceExerciseSpec
+  "Pick the one correct option (radio buttons, graded on pick)."
+  [:and
+   ExerciseCommonSpec
+   [:map
+    [:type    [:= :single-choice]]
+    [:options [:and QuizOptionsSpec exactly-one-correct]]]])
+
 (def MultipleChoiceScoringSpec
   "How a multi-answer exercise is scored.
    :per-choice      — 1 point per correct option, minus 1 per wrong pick, floor 0 (default)
@@ -52,7 +69,7 @@
    ExerciseCommonSpec
    [:map
     [:type    [:= :multiple-choice]]
-    [:options [:and [:vector {:min 2 :max 16} QuizOptionSpec] at-least-one-correct]]
+    [:options [:and QuizOptionsSpec at-least-one-correct]]
     [:scoring {:optional true} MultipleChoiceScoringSpec]]])
 
 (def PairsExerciseSpec
@@ -195,6 +212,7 @@
 (def ExerciseSpec
   [:multi {:dispatch :type}
    [:sentence-builder  SentenceBuilderExerciseSpec]
+   [:single-choice     SingleChoiceExerciseSpec]
    [:multiple-choice   MultipleChoiceExerciseSpec]
    [:pairs             PairsExerciseSpec]
    [:sentence-order    SentenceOrderExerciseSpec]
