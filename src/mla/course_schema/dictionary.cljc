@@ -62,7 +62,7 @@
 (def EntrySpec
   [:map
    [:lexeme [:string {:description "The canonical headword or lemma"}]]
-   [:senses {:optional true} [:vector SenseSpec]]
+   [:senses [:vector SenseSpec]]
    [:asset-ids {:optional true} [:vector :uuid]]
    [:category {:optional true} :keyword]
    [:tags     {:optional true} [:vector :keyword]]
@@ -82,4 +82,4 @@
    [:map
     [:pinyin {:optional true} :string]
     [:traditional {:optional true} :string]
-    [:senses {:optional true} [:vector ChineseSenseSpec]]]])
+    [:senses [:vector ChineseSenseSpec]]]])
