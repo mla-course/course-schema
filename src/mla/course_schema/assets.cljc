@@ -19,7 +19,7 @@
 
 (def BaseAssetSpec
   [:map
-   [:id {:optional true} :uuid]
+   [:id :uuid]
    [:url p/URL]
    [:title {:optional true} p/NonBlankStr]
    [:licensing LicensingSpec]
