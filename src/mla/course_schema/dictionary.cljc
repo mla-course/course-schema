@@ -45,19 +45,11 @@
 
 (def SenseSpec
   [:map
-   ;; TODO remove :parts-of-speech in favour of :part-of-speech
-   ;; sense can be one pos at the time
-   [:parts-of-speech {:optional true}
-    [:vector {:min 1} PartOfSpeechAssignmentSpec]]
    [:part-of-speech {:optional true} PartOfSpeechAssignmentSpec]
    [:definition p/NonBlankStr]
-   [:children {:optional true} [:vector SenseChildSpec]]])
-
-(def ChineseSenseSpec
-  [:and
-   SenseSpec
-   [:map
-    [:classifiers {:optional true} [:vector :string]]]])
+   [:children {:optional true} [:vector SenseChildSpec]]
+   ;; for chinese nouns
+   [:classifiers {:optional true} [:vector :string]]])
 
 (def EntrySpec
   [:map
@@ -82,4 +74,4 @@
    [:map
     [:pinyin {:optional true} :string]
     [:traditional {:optional true} :string]
-    [:senses [:vector ChineseSenseSpec]]]])
+    [:senses [:vector SenseSpec]]]])
