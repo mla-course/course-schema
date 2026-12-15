@@ -1,10 +1,10 @@
 {:paths ["src" "resources"]
- :deps {org.clojure/clojure {:mvn/version "1.12.7"}
-        metosin/malli {:mvn/version "0.20.3"}}
+ :deps {org.clojure/clojure {:mvn/version "1.12.8"}
+        metosin/malli {:mvn/version "0.20.4"}}
  :aliases
  {:repl
   {:extra-deps {nrepl/nrepl            {:mvn/version "1.8.0"}
-                cider/cider-nrepl      {:mvn/version "0.64.1"}}
+                cider/cider-nrepl      {:mvn/version "0.65.1"}}
    :main-opts ["-m" "nrepl.cmdline"
                "--middleware" "[cider.nrepl/cider-middleware]" "-i"]
    :jvm-opts ["-XX:-OmitStackTraceInFastThrow"
