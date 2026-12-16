@@ -60,18 +60,12 @@
    [:tags     {:optional true} [:vector :keyword]]
    [:notes {:optional true} [:vector h/Hiccup]]])
 
-(def LanguageEntrySpec
+(def ChineseEntrySpec
   [:and
    EntrySpec
    [:map
-    {:title "Language Entry"
-     :description "A language-agnostic dictionary entry for upstream sourcing."
-     :example {:lexeme "你好"}}]])
-
-(def ChineseEntrySpec
-  [:and
-   LanguageEntrySpec
-   [:map
+    {:title "Chinese Entry"
+     :description "A Chinese dictionary entry."
+     :example {:lexeme "你好"}}
     [:pinyin {:optional true} :string]
-    [:traditional {:optional true} :string]
-    [:senses [:vector SenseSpec]]]])
+    [:traditional {:optional true} :string]]])

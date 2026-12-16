@@ -65,7 +65,7 @@
    BaseVocabularySectionSpec
    [:map
     [:type [:= :standard]]
-    [:content [:vector d/LanguageEntrySpec]]]))
+    [:content [:vector d/EntrySpec]]]))
 
 (def ChineseVocabularySectionSpec
   (mu/merge

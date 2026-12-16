@@ -10,7 +10,7 @@
 (def library-registry
   {:schema/locale          (m/schema p/Locale)
    :schema/asset           (m/schema a/AssetSpec)
-   :schema/language-entry  (m/schema d/LanguageEntrySpec)
+   :schema/entry           (m/schema d/EntrySpec)
    :schema/chinese-entry   (m/schema d/ChineseEntrySpec)
    :schema/exercise        (m/schema e/ExerciseSpec)
    :schema/course-base     (m/schema c/CourseSpec)
